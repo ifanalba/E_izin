@@ -1,0 +1,130 @@
+
+/* PENGATURAN DASAR */
+body {
+    background-color: #f4f6fa;
+    font-family: Arial, sans-serif;
+    color: #25364b;
+}
+
+/* NAVBAR */
+.navbar {
+    background-color: #173b68;
+    padding: 15px 0;
+}
+
+.navbar-brand {
+    font-size: 21px;
+}
+
+.nav-link {
+    margin-left: 10px;
+    transition: 0.3s;
+}
+
+.nav-link:hover {
+    color: #ffffff;
+}
+
+/* WELCOME SECTION */
+.welcome-section {
+    background: linear-gradient(120deg, #174575, #397db7);
+    color: white;
+    padding: 30px;
+    border-radius: 12px;
+}
+
+.welcome-section h3 {
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+/* JUDUL BAGIAN */
+.section-title {
+    font-weight: bold;
+    color: #25364b;
+}
+
+/* CARD */
+.card {
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
+}
+
+/* MENU CARD */
+.menu-card {
+    transition: 0.3s;
+}
+
+.menu-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.10);
+}
+
+/* RINGKASAN */
+.summary-card {
+    transition: 0.3s;
+}
+
+.summary-card:hover {
+    transform: translateY(-3px);
+}
+
+/* TOMBOL */
+.btn {
+    border-radius: 7px;
+    padding: 10px 15px;
+    font-weight: 500;
+}
+
+.btn-primary {
+    background-color: #245c91;
+    border-color: #245c91;
+}
+
+.btn-primary:hover {
+    background-color: #174575;
+}
+
+/* TABEL */
+.history-card {
+    overflow: hidden;
+}
+
+.table thead th {
+    background-color: #eaf1fa;
+    color: #25364b;
+    white-space: nowrap;
+    font-size: 14px;
+}
+
+.table tbody td {
+    font-size: 14px;
+}
+
+/* MODAL */
+.modal-content {
+    border: none;
+    border-radius: 12px;
+}
+
+.modal-header {
+    background-color: #f4f6fa;
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+
+    .welcome-section {
+        padding: 22px;
+    }
+
+    .welcome-section h3 {
+        font-size: 21px;
+    }
+
+    .table {
+        min-width: 750px;
+    }
+
+}
