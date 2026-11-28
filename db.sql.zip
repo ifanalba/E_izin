@@ -1,0 +1,159 @@
+-- phpMyAdmin SQL Dump
+-- version 5.2.3
+-- https://www.phpmyadmin.net/
+--
+-- Host: 127.0.0.1:3306
+-- Generation Time: Nov 28, 2026 at 04:37 AM
+-- Server version: 13.0.2-MariaDB
+-- PHP Version: 8.5.12
+
+SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
+START TRANSACTION;
+SET time_zone = "+00:00";
+
+
+/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
+/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
+/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
+/*!40101 SET NAMES utf8mb4 */;
+
+--
+-- Database: `e_izin`
+--
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `log_keluar`
+--
+
+CREATE TABLE `log_keluar` (
+  `id` int(11) NOT NULL,
+  `id_santri` int(11) NOT NULL,
+  `id_pengurus` int(11) DEFAULT NULL,
+  `id_keamanan` int(11) DEFAULT NULL,
+  `alasan` text NOT NULL,
+  `status` enum('menunggu','diterima','keluar','kembali') NOT NULL DEFAULT 'menunggu',
+  `waktu_mulai` datetime NOT NULL,
+  `waktu_selesai` datetime DEFAULT NULL,
+  `catatan` text DEFAULT NULL,
+  `catatan_pengurus` text DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `log_pulang`
+--
+
+CREATE TABLE `log_pulang` (
+  `id` int(11) NOT NULL,
+  `id_santri` int(11) NOT NULL,
+  `id_pengurus` int(11) DEFAULT NULL,
+  `id_keamanan` int(11) DEFAULT NULL,
+  `alasan` text NOT NULL,
+  `rencana_pulang` date NOT NULL,
+  `tanggal_pulang` datetime DEFAULT NULL,
+  `tanggal_kembali` datetime DEFAULT NULL,
+  `metode_pulang` varchar(50) DEFAULT NULL,
+  `status` enum('menunggu','diterima','pulang','kembali') NOT NULL DEFAULT 'menunggu'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `users`
+--
+
+CREATE TABLE `users` (
+  `id` int(11) NOT NULL,
+  `nama_lengkap` varchar(100) NOT NULL,
+  `username` varchar(50) NOT NULL,
+  `password` varchar(255) NOT NULL,
+  `role` enum('santri','pengurus','keamanan') NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `users`
+--
+
+INSERT INTO `users` (`id`, `nama_lengkap`, `username`, `password`, `role`) VALUES
+(1, 'Alexander ', 'santri1', '$2a$12$hG5tZxaiyD9yQIY.5.m3vuNImym6qqm7dOfmptJ0PJ40ZHZsP4Vmy', 'santri'),
+(2, 'M.Ganesha', 'pengurus1', '$2a$12$Clgtrtf3HoyCuVTB3xYt6.6sSm8iqsK4VTy4oSO9ir.KAs20SAmj6', 'pengurus'),
+(3, 'Galang ', 'keamanan1', '$2a$12$VuxFaXTFBH47OabUZC/9R.xLpyK2FF18XxyHcWFtNB.rlBJ758RGm', 'keamanan');
+
+--
+-- Indexes for dumped tables
+--
+
+--
+-- Indexes for table `log_keluar`
+--
+ALTER TABLE `log_keluar`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `fk_keluar_santri` (`id_santri`),
+  ADD KEY `fk_keluar_pengurus` (`id_pengurus`),
+  ADD KEY `fk_keluar_keamanan` (`id_keamanan`);
+
+--
+-- Indexes for table `log_pulang`
+--
+ALTER TABLE `log_pulang`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `fk_pulang_santri` (`id_santri`),
+  ADD KEY `fk_pulang_pengurus` (`id_pengurus`),
+  ADD KEY `fk_pulang_keamanan` (`id_keamanan`);
+
+--
+-- Indexes for table `users`
+--
+ALTER TABLE `users`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `username` (`username`);
+
+--
+-- AUTO_INCREMENT for dumped tables
+--
+
+--
+-- AUTO_INCREMENT for table `log_keluar`
+--
+ALTER TABLE `log_keluar`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `log_pulang`
+--
+ALTER TABLE `log_pulang`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `users`
+--
+ALTER TABLE `users`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+
+--
+-- Constraints for dumped tables
+--
+
+--
+-- Constraints for table `log_keluar`
+--
+ALTER TABLE `log_keluar`
+  ADD CONSTRAINT `fk_keluar_keamanan` FOREIGN KEY (`id_keamanan`) REFERENCES `users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
+  ADD CONSTRAINT `fk_keluar_pengurus` FOREIGN KEY (`id_pengurus`) REFERENCES `users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
+  ADD CONSTRAINT `fk_keluar_santri` FOREIGN KEY (`id_santri`) REFERENCES `users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+--
+-- Constraints for table `log_pulang`
+--
+ALTER TABLE `log_pulang`
+  ADD CONSTRAINT `fk_pulang_keamanan` FOREIGN KEY (`id_keamanan`) REFERENCES `users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
+  ADD CONSTRAINT `fk_pulang_pengurus` FOREIGN KEY (`id_pengurus`) REFERENCES `users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
+  ADD CONSTRAINT `fk_pulang_santri` FOREIGN KEY (`id_santri`) REFERENCES `users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+COMMIT;
+
+/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
+/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
+/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
