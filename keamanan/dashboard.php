@@ -1,20 +1,22 @@
-
 <?php
 session_start();
 require '../config.php';
 
 // CEK LOGIN DAN ROLE
-if (!isset($_SESSION['user_id']) || $_SESSION['role'] != 'keamanan') {
+if (!isset($_SESSION['user_id']) || ($_SESSION['role'] ?? '') != 'keamanan') {
     header("Location: ../login.php");
     exit;
 }
 
-// AMBIL DATA PETUGAS
-$user_id = mysqli_real_escape_string($koneksi, $_SESSION['user_id']);
+if (!isset($koneksi) || !($koneksi instanceof mysqli)) {
+    die("Koneksi database tidak tersedia.");
+}
 
-$query_user = "SELECT * FROM users WHERE id = '$user_id' LIMIT 1";
+// AMBIL DATA PETUGAS
+$user_id = (int) $_SESSION['user_id'];
+$query_user = "SELECT * FROM users WHERE id = $user_id LIMIT 1";
 $result_user = mysqli_query($koneksi, $query_user);
-$user = mysqli_fetch_assoc($result_user);
+$user = $result_user ? mysqli_fetch_assoc($result_user) : null;
 
 // HITUNG TOTAL IZIN
 $q_total = mysqli_query($koneksi, "
@@ -24,7 +26,7 @@ $q_total = mysqli_query($koneksi, "
         SELECT id FROM log_pulang
     ) AS semua
 ");
-$total_izin = mysqli_fetch_assoc($q_total)['total'];
+$total_izin = $q_total ? (int) (mysqli_fetch_assoc($q_total)['total'] ?? 0) : 0;
 
 // HITUNG IZIN MENUNGGU
 $q_menunggu = mysqli_query($koneksi, "
@@ -34,7 +36,7 @@ $q_menunggu = mysqli_query($koneksi, "
         SELECT id FROM log_pulang WHERE status = 'menunggu'
     ) AS semua
 ");
-$total_menunggu = mysqli_fetch_assoc($q_menunggu)['total'];
+$total_menunggu = $q_menunggu ? (int) (mysqli_fetch_assoc($q_menunggu)['total'] ?? 0) : 0;
 
 // HITUNG IZIN DISETUJUI
 $q_disetujui = mysqli_query($koneksi, "
@@ -44,7 +46,7 @@ $q_disetujui = mysqli_query($koneksi, "
         SELECT id FROM log_pulang WHERE status IN ('diterima', 'pulang')
     ) AS semua
 ");
-$total_disetujui = mysqli_fetch_assoc($q_disetujui)['total'];
+$total_disetujui = $q_disetujui ? (int) (mysqli_fetch_assoc($q_disetujui)['total'] ?? 0) : 0;
 
 // HITUNG IZIN DITOLAK
 $q_ditolak = mysqli_query($koneksi, "
@@ -54,41 +56,43 @@ $q_ditolak = mysqli_query($koneksi, "
         SELECT id FROM log_pulang WHERE status = 'ditolak'
     ) AS semua
 ");
-$total_ditolak = mysqli_fetch_assoc($q_ditolak)['total'];
+$total_ditolak = $q_ditolak ? (int) (mysqli_fetch_assoc($q_ditolak)['total'] ?? 0) : 0;
 
 // AMBIL DATA IZIN SANTRI
 $query_izin = "
     SELECT
-        id,
-        'Izin Keluar' AS jenis_izin,
-        id_santri,
-        alasan,
-        waktu_mulai AS tanggal_izin,
-        status
-    FROM log_keluar
+        gabungan.id,
+        gabungan.jenis_izin,
+        gabungan.id_santri,
+        COALESCE(u.nama_lengkap, '-') AS nama_santri,
+        gabungan.alasan,
+        gabungan.tanggal_izin,
+        gabungan.status
+    FROM (
+        SELECT
+            id,
+            'Izin Keluar' AS jenis_izin,
+            id_santri,
+            alasan,
+            waktu_mulai AS tanggal_izin,
+            status
+        FROM log_keluar
 
-    UNION ALL
+        UNION ALL
 
-    SELECT
-        id,
-        'Izin Pulang' AS jenis_izin,
-        id_santri,
-        alasan,
-        rencana_pulang AS tanggal_izin,
-        status
-    FROM log_pulang
-
-    ORDER BY tanggal_izin DESC
+        SELECT
+            id,
+            'Izin Pulang' AS jenis_izin,
+            id_santri,
+            alasan,
+            rencana_pulang AS tanggal_izin,
+            status
+        FROM log_pulang
+    ) AS gabungan
+    LEFT JOIN users u ON gabungan.id_santri = u.id
+    ORDER BY gabungan.tanggal_izin DESC
 ";
 $result_izin = mysqli_query($koneksi, $query_izin);
-
-// AMBIL RIWAYAT PENJEMPUTAN
-$query_riwayat = "
-    SELECT * FROM riwayat_penjemputan
-    ORDER BY tanggal DESC, jam DESC
-";
-$result_riwayat = mysqli_query($koneksi, $query_riwayat);
-
 ?>
 
 <!DOCTYPE html>
@@ -132,12 +136,6 @@ $result_riwayat = mysqli_query($koneksi, $query_riwayat);
                 <li class="nav-item">
                     <a class="nav-link" href="#data-izin">
                         Data Izin
-                    </a>
-                </li>
-
-                <li class="nav-item">
-                    <a class="nav-link" href="#riwayat">
-                        Riwayat Penjemputan
                     </a>
                 </li>
 
@@ -302,25 +300,10 @@ $result_riwayat = mysqli_query($koneksi, $query_riwayat);
 
                     <?php
                     $no = 1;
+                    $jumlah_izin = $result_izin ? mysqli_num_rows($result_izin) : 0;
 
-                    while ($row = mysqli_fetch_assoc($result_izin)):
-
-                        $id_santri = mysqli_real_escape_string(
-                            $koneksi,
-                            $row['id_santri']
-                        );
-
-                        $query_nama = mysqli_query($koneksi, "
-                            SELECT nama_lengkap
-                            FROM users
-                            WHERE id = '$id_santri'
-                            LIMIT 1
-                        ");
-
-                        $data_santri = mysqli_fetch_assoc($query_nama);
-
-                        $nama_santri = $data_santri['nama_lengkap'] ?? '-';
-
+                    while ($result_izin && ($row = mysqli_fetch_assoc($result_izin))):
+                        $nama_santri = $row['nama_santri'] ?? '-';
                         $status = $row['status'];
                         $badge_class = 'bg-secondary';
 
@@ -365,87 +348,10 @@ $result_riwayat = mysqli_query($koneksi, $query_riwayat);
 
                     <?php endwhile; ?>
 
-                    <?php if (mysqli_num_rows($result_izin) == 0): ?>
+                    <?php if ($jumlah_izin == 0): ?>
                         <tr>
                             <td colspan="6" class="text-center text-muted py-4">
                                 Belum ada data perizinan santri.
-                            </td>
-                        </tr>
-                    <?php endif; ?>
-
-                    </tbody>
-
-                </table>
-
-            </div>
-        </div>
-    </div>
-
-
-    <!-- RIWAYAT PENJEMPUTAN -->
-    <div class="card history-card" id="riwayat">
-
-        <div class="card-header bg-white py-3">
-
-            <h5 class="fw-bold mb-0">Riwayat Penjemputan Santri</h5>
-
-        </div>
-
-        <div class="card-body">
-
-            <div class="table-responsive">
-
-                <table class="table table-hover align-middle">
-
-                    <thead>
-                        <tr>
-                            <th>No</th>
-                            <th>Nama Santri</th>
-                            <th>Nama Penjemput</th>
-                            <th>Hubungan</th>
-                            <th>Tanggal</th>
-                            <th>Jam</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-
-                    <?php
-                    $no = 1;
-
-                    while ($row = mysqli_fetch_assoc($result_riwayat)):
-                    ?>
-
-                        <tr>
-                            <td><?= $no++; ?></td>
-
-                            <td>
-                                <?= htmlspecialchars($row['nama_santri']); ?>
-                            </td>
-
-                            <td>
-                                <?= htmlspecialchars($row['nama_penjemput']); ?>
-                            </td>
-
-                            <td>
-                                <?= htmlspecialchars($row['hubungan']); ?>
-                            </td>
-
-                            <td>
-                                <?= htmlspecialchars($row['tanggal']); ?>
-                            </td>
-
-                            <td>
-                                <?= htmlspecialchars($row['jam']); ?>
-                            </td>
-                        </tr>
-
-                    <?php endwhile; ?>
-
-                    <?php if (mysqli_num_rows($result_riwayat) == 0): ?>
-                        <tr>
-                            <td colspan="6" class="text-center text-muted py-4">
-                                Belum ada riwayat penjemputan santri.
                             </td>
                         </tr>
                     <?php endif; ?>
@@ -586,3 +492,5 @@ $result_riwayat = mysqli_query($koneksi, $query_riwayat);
 
 </body>
 </html>
+```[cite: 1, 3]
+

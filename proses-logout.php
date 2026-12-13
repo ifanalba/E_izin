@@ -5,6 +5,6 @@ session_start();
 session_unset();
 //menghancurkan sesi
 session_destroy();
-header("Location: login.php");
+header("Location: index.html");
 exit();
 ?>
