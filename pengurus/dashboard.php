@@ -2,7 +2,6 @@
 session_start();
 require '../config.php';
 
-// CEK LOGIN PENGURUS
 if (
     !isset($_SESSION['user_id']) ||
     ($_SESSION['role'] ?? '') !== 'pengurus'
@@ -257,50 +256,39 @@ function badgeStatus($status) {
 <!-- NAVBAR -->
 <nav class="navbar navbar-expand-lg navbar-dark">
     <div class="container">
-
         <a class="navbar-brand fw-bold" href="dashboard.php">
             E-Perizinan Pengurus
         </a>
-
         <button class="navbar-toggler" type="button"
             data-bs-toggle="collapse" data-bs-target="#navbarNav">
             <span class="navbar-toggler-icon"></span>
         </button>
-
         <div class="collapse navbar-collapse" id="navbarNav">
-
             <ul class="navbar-nav ms-auto">
-
                 <li class="nav-item">
                     <a class="nav-link <?= $menu === 'dashboard' ? 'active' : '' ?>"
                        href="dashboard.php?menu=dashboard">Dashboard</a>
                 </li>
-
                 <li class="nav-item">
                     <a class="nav-link <?= $menu === 'pengajuan' ? 'active' : '' ?>"
                        href="dashboard.php?menu=pengajuan">Pengajuan Izin</a>
                 </li>
-
                 <li class="nav-item">
                     <a class="nav-link <?= $menu === 'santri' ? 'active' : '' ?>"
                        href="dashboard.php?menu=santri">Data Santri</a>
                 </li>
-
                 <li class="nav-item">
                     <a class="nav-link <?= $menu === 'riwayat' ? 'active' : '' ?>"
                        href="dashboard.php?menu=riwayat">Riwayat</a>
                 </li>
-
                 <li class="nav-item">
                     <a class="nav-link <?= $menu === 'laporan' ? 'active' : '' ?>"
                        href="dashboard.php?menu=laporan">Laporan</a>
                 </li>
-
                 <li class="nav-item">
                     <a class="nav-link text-warning" href="../proses-logout.php"
                        onclick="return confirm('Yakin ingin logout?')">Logout</a>
                 </li>
-
             </ul>
         </div>
     </div>
@@ -327,7 +315,6 @@ function badgeStatus($status) {
     <?php endif; ?>
 
     <h5 class="section-title mb-3"><?= h($judul[$menu]) ?></h5>
-
 
     <?php if ($menu === 'dashboard'): ?>
 
@@ -374,9 +361,7 @@ function badgeStatus($status) {
 
     <!-- MENU PENGELOLAAN -->
     <h5 class="section-title mb-3">Menu Pengelolaan</h5>
-
     <div class="row g-3 mb-4">
-
         <div class="col-md-6">
             <div class="card menu-card h-100">
                 <div class="card-body p-4">
@@ -391,7 +376,6 @@ function badgeStatus($status) {
                 </div>
             </div>
         </div>
-
         <div class="col-md-6">
             <div class="card menu-card h-100">
                 <div class="card-body p-4">
@@ -436,7 +420,6 @@ function badgeStatus($status) {
                 </div>
             </div>
         </div>
-
     </div>
 
     <!-- PENGAJUAN TERBARU -->
@@ -444,7 +427,6 @@ function badgeStatus($status) {
         <div class="card-header bg-white py-3">
             <h5 class="fw-bold mb-0">Pengajuan Terbaru</h5>
         </div>
-
         <div class="card-body">
             <div class="table-responsive">
                 <table class="table table-hover align-middle">
@@ -472,7 +454,6 @@ function badgeStatus($status) {
                             <td><?= badgeStatus($row['status']) ?></td>
                         </tr>
                     <?php endforeach; ?>
-
                     <?php if (empty($data_izin)): ?>
                         <tr>
                             <td colspan="6" class="text-center text-muted py-4">
@@ -485,16 +466,12 @@ function badgeStatus($status) {
             </div>
         </div>
     </div>
-
-
     <?php elseif ($menu === 'pengajuan'): ?>
-
     <!-- DAFTAR PENGAJUAN -->
     <div class="card history-card">
         <div class="card-header bg-white py-3">
             <h5 class="fw-bold mb-0">Pengajuan Menunggu Pemeriksaan</h5>
         </div>
-
         <div class="card-body">
             <div class="table-responsive">
                 <table class="table table-hover align-middle">
@@ -509,7 +486,6 @@ function badgeStatus($status) {
                             <th>Keputusan</th>
                         </tr>
                     </thead>
-
                     <tbody>
                     <?php $no = 1; foreach ($data_pengajuan as $row): ?>
                         <tr>
@@ -556,7 +532,6 @@ function badgeStatus($status) {
                             </td>
                         </tr>
                     <?php endforeach; ?>
-
                     <?php if (empty($data_pengajuan)): ?>
                         <tr>
                             <td colspan="7" class="text-center text-muted py-4">
@@ -569,8 +544,6 @@ function badgeStatus($status) {
             </div>
         </div>
     </div>
-
-
     <?php elseif ($menu === 'santri'): ?>
 
     <!-- DATA SANTRI -->
@@ -578,7 +551,6 @@ function badgeStatus($status) {
         <div class="card-header bg-white py-3">
             <h5 class="fw-bold mb-0">Daftar Santri</h5>
         </div>
-
         <div class="card-body">
             <div class="table-responsive">
                 <table class="table table-hover align-middle">
@@ -609,8 +581,6 @@ function badgeStatus($status) {
             </div>
         </div>
     </div>
-
-
     <?php elseif ($menu === 'riwayat'): ?>
 
     <!-- RIWAYAT -->
@@ -618,7 +588,6 @@ function badgeStatus($status) {
         <div class="card-header bg-white py-3">
             <h5 class="fw-bold mb-0">Riwayat Perizinan Santri</h5>
         </div>
-
         <div class="card-body">
             <div class="table-responsive">
                 <table class="table table-hover align-middle">
@@ -645,7 +614,6 @@ function badgeStatus($status) {
                             <td><?= h($row['catatan']) ?></td>
                         </tr>
                     <?php endforeach; ?>
-
                     <?php if (empty($data_riwayat)): ?>
                         <tr>
                             <td colspan="7" class="text-center text-muted py-4">
@@ -658,8 +626,6 @@ function badgeStatus($status) {
             </div>
         </div>
     </div>
-
-
     <?php elseif ($menu === 'laporan'): ?>
 
     <!-- LAPORAN -->
@@ -672,7 +638,6 @@ function badgeStatus($status) {
                 </div>
             </div>
         </div>
-
         <div class="col-md-6">
             <div class="card summary-card">
                 <div class="card-body">
@@ -681,7 +646,6 @@ function badgeStatus($status) {
                 </div>
             </div>
         </div>
-
         <div class="col-md-4">
             <div class="card summary-card">
                 <div class="card-body">
@@ -690,7 +654,6 @@ function badgeStatus($status) {
                 </div>
             </div>
         </div>
-
         <div class="col-md-4">
             <div class="card summary-card">
                 <div class="card-body">
@@ -699,7 +662,6 @@ function badgeStatus($status) {
                 </div>
             </div>
         </div>
-
         <div class="col-md-4">
             <div class="card summary-card">
                 <div class="card-body">
@@ -709,7 +671,6 @@ function badgeStatus($status) {
             </div>
         </div>
     </div>
-
     <div class="card history-card mt-4">
         <div class="card-body">
             <h5 class="fw-bold">Rekapitulasi Perizinan</h5>
@@ -722,16 +683,11 @@ function badgeStatus($status) {
             </button>
         </div>
     </div>
-
     <?php endif; ?>
-
     <footer class="text-center mt-5 mb-3">
         © 2026 E-Perizinan Santri | Dashboard Pengurus
     </footer>
-
 </div>
-
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-
 </body>
 </html>
