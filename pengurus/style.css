@@ -1,4 +1,3 @@
-
 body {
     background: #f4f7fc;
     color: #26344a;
@@ -6,9 +5,8 @@ body {
     font-size: 14px;
 }
 
-
 .navbar {
-    background: linear-gradient(110deg, #172c70, #244caa);
+    background: linear-gradient(110deg, #172c70, #244caa) !important;
     box-shadow: 0 3px 12px rgba(20, 40, 90, 0.12);
 }
 
@@ -29,8 +27,6 @@ body {
     color: white;
     font-weight: bold;
 }
-
-
 
 .welcome-section {
     background: linear-gradient(110deg, #214bb6, #0877df);
@@ -55,7 +51,6 @@ body {
 /* =========================
    JUDUL SECTION
 ========================= */
-
 .section-title {
     font-size: 17px;
     font-weight: bold;
@@ -65,7 +60,6 @@ body {
 /* =========================
    KARTU RINGKASAN
 ========================= */
-
 .summary-card {
     border: none;
     border-radius: 11px;
@@ -87,7 +81,6 @@ body {
     font-size: 27px;
 }
 
-
 .menu-card {
     border: none;
     border-radius: 11px;
@@ -108,7 +101,6 @@ body {
     font-size: 13px;
     line-height: 1.7;
 }
-
 
 .btn {
     border-radius: 7px;
@@ -134,8 +126,6 @@ body {
     background: #159fc0;
     border-color: #159fc0;
 }
-
-
 
 .history-card {
     border: none;
@@ -170,7 +160,6 @@ body {
     background: #f5f8ff;
 }
 
-
 .badge {
     padding: 6px 10px;
     border-radius: 20px;
@@ -181,16 +170,12 @@ body {
 /* =========================
    FOOTER
 ========================= */
-
 footer {
     color: #8491a7;
     font-size: 12px;
 }
 
-
-
 @media (max-width: 768px) {
-
     .welcome-section {
         padding: 21px;
     }
@@ -220,7 +205,6 @@ footer {
         min-width: 750px;
     }
 }
-
 
 @media print {
     .navbar,
