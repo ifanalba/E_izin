@@ -7,7 +7,7 @@ if (
     !isset($_SESSION['user_id']) ||
     ($_SESSION['role'] ?? '') !== 'pengurus'
 ) {
-    header("Location: ../login.php");
+    header("Location: ../index.html");
     exit;
 }
 
@@ -83,7 +83,7 @@ $q_diterima = mysqli_query($koneksi, "
         WHERE status IN ('diterima', 'keluar', 'kembali')
         UNION ALL
         SELECT id FROM log_pulang
-        WHERE status IN ('diterima', 'keluar', 'pulang', 'kembali')
+        WHERE status IN ('diterima', 'pulang', 'kembali')
     ) AS semua
 ");
 $total_diterima = mysqli_fetch_assoc($q_diterima)['total'] ?? 0;
@@ -97,6 +97,12 @@ $q_ditolak = mysqli_query($koneksi, "
     ) AS semua
 ");
 $total_ditolak = mysqli_fetch_assoc($q_ditolak)['total'] ?? 0;
+
+$q_keluar = mysqli_query($koneksi, "SELECT COUNT(*) AS total FROM log_keluar");
+$total_keluar = (int) (mysqli_fetch_assoc($q_keluar)['total'] ?? 0);
+
+$q_pulang = mysqli_query($koneksi, "SELECT COUNT(*) AS total FROM log_pulang");
+$total_pulang = (int) (mysqli_fetch_assoc($q_pulang)['total'] ?? 0);
 
 // DATA GABUNGAN IZIN KELUAR DAN PULANG
 $query_semua = "
@@ -129,9 +135,8 @@ $query_semua = "
         p.rencana_pulang AS urut
     FROM log_pulang p
     LEFT JOIN users u ON u.id = p.id_santri
+    ORDER BY urut DESC
 ";
-
-$query_semua .= " ORDER BY urut DESC";
 
 $result_semua = mysqli_query($koneksi, $query_semua);
 
@@ -146,11 +151,11 @@ while ($row = mysqli_fetch_assoc($result_semua)) {
 }
 
 // FILTER PENGAJUAN DAN RIWAYAT
-$data_pengajuan = array_filter($data_izin, function($row) {
+$data_pengajuan = array_filter($data_izin, function ($row) {
     return $row['status'] === 'menunggu';
 });
 
-$data_riwayat = array_filter($data_izin, function($row) {
+$data_riwayat = array_filter($data_izin, function ($row) {
     return $row['status'] !== 'menunggu';
 });
 
@@ -194,17 +199,13 @@ function badgeStatus($status) {
         h(ucfirst($status)) . '</span>';
 }
 ?>
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>Dashboard Pengurus</title>
-
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-
 <link rel="stylesheet" href="style.css">
 </head>
 
@@ -213,7 +214,6 @@ function badgeStatus($status) {
 <!-- NAVBAR -->
 <nav class="navbar navbar-expand-lg navbar-dark">
     <div class="container">
-
         <a class="navbar-brand fw-bold" href="dashboard.php">
             E-Perizinan Pengurus
         </a>
@@ -224,44 +224,35 @@ function badgeStatus($status) {
         </button>
 
         <div class="collapse navbar-collapse" id="navbarNav">
-
             <ul class="navbar-nav ms-auto">
-
                 <li class="nav-item">
                     <a class="nav-link <?= $menu === 'dashboard' ? 'active' : '' ?>"
                        href="dashboard.php?menu=dashboard">Dashboard</a>
                 </li>
-
                 <li class="nav-item">
                     <a class="nav-link <?= $menu === 'pengajuan' ? 'active' : '' ?>"
                        href="dashboard.php?menu=pengajuan">Pengajuan Izin</a>
                 </li>
-
                 <li class="nav-item">
                     <a class="nav-link <?= $menu === 'santri' ? 'active' : '' ?>"
                        href="dashboard.php?menu=santri">Data Santri</a>
                 </li>
-
                 <li class="nav-item">
                     <a class="nav-link <?= $menu === 'riwayat' ? 'active' : '' ?>"
                        href="dashboard.php?menu=riwayat">Riwayat</a>
                 </li>
-
                 <li class="nav-item">
                     <a class="nav-link <?= $menu === 'laporan' ? 'active' : '' ?>"
                        href="dashboard.php?menu=laporan">Laporan</a>
                 </li>
-
                 <li class="nav-item">
                     <a class="nav-link text-warning" href="../proses-logout.php"
                        onclick="return confirm('Yakin ingin logout?')">Logout</a>
                 </li>
-
             </ul>
         </div>
     </div>
 </nav>
-
 
 <div class="container mt-4 mb-5">
 
@@ -284,12 +275,10 @@ function badgeStatus($status) {
 
     <h5 class="section-title mb-3"><?= h($judul[$menu]) ?></h5>
 
-
     <?php if ($menu === 'dashboard'): ?>
 
     <!-- RINGKASAN -->
     <div class="row g-3 mb-4">
-
         <div class="col-md-3 col-6">
             <div class="card summary-card">
                 <div class="card-body">
@@ -298,7 +287,6 @@ function badgeStatus($status) {
                 </div>
             </div>
         </div>
-
         <div class="col-md-3 col-6">
             <div class="card summary-card">
                 <div class="card-body">
@@ -307,7 +295,6 @@ function badgeStatus($status) {
                 </div>
             </div>
         </div>
-
         <div class="col-md-3 col-6">
             <div class="card summary-card">
                 <div class="card-body">
@@ -316,7 +303,6 @@ function badgeStatus($status) {
                 </div>
             </div>
         </div>
-
         <div class="col-md-3 col-6">
             <div class="card summary-card">
                 <div class="card-body">
@@ -325,23 +311,19 @@ function badgeStatus($status) {
                 </div>
             </div>
         </div>
-
     </div>
 
     <!-- MENU PENGELOLAAN -->
     <h5 class="section-title mb-3">Menu Pengelolaan</h5>
-
     <div class="row g-3 mb-4">
-
         <div class="col-md-6">
             <div class="card menu-card h-100">
                 <div class="card-body p-4">
-                    <h5 class="fw-bold">📋 Pengajuan Izin</h5>
+                    <h5 class="fw-bold">Pengajuan Izin</h5>
                     <p class="text-muted">
                         Periksa dan kelola pengajuan izin keluar maupun pulang.
                     </p>
-                    <a href="dashboard.php?menu=pengajuan"
-                       class="btn btn-primary w-100">
+                    <a href="dashboard.php?menu=pengajuan" class="btn btn-primary w-100">
                         Periksa Pengajuan
                     </a>
                 </div>
@@ -351,12 +333,11 @@ function badgeStatus($status) {
         <div class="col-md-6">
             <div class="card menu-card h-100">
                 <div class="card-body p-4">
-                    <h5 class="fw-bold">👥 Data Santri</h5>
+                    <h5 class="fw-bold">Data Santri</h5>
                     <p class="text-muted">
                         Melihat daftar santri yang terdaftar dalam sistem.
                     </p>
-                    <a href="dashboard.php?menu=santri"
-                       class="btn btn-success w-100">
+                    <a href="dashboard.php?menu=santri" class="btn btn-success w-100">
                         Lihat Data Santri
                     </a>
                 </div>
@@ -366,12 +347,11 @@ function badgeStatus($status) {
         <div class="col-md-6">
             <div class="card menu-card h-100">
                 <div class="card-body p-4">
-                    <h5 class="fw-bold">🕘 Riwayat Perizinan</h5>
+                    <h5 class="fw-bold">Riwayat Perizinan</h5>
                     <p class="text-muted">
                         Melihat pengajuan yang sudah diproses.
                     </p>
-                    <a href="dashboard.php?menu=riwayat"
-                       class="btn btn-info w-100 text-white">
+                    <a href="dashboard.php?menu=riwayat" class="btn btn-info w-100 text-white">
                         Lihat Riwayat
                     </a>
                 </div>
@@ -381,18 +361,16 @@ function badgeStatus($status) {
         <div class="col-md-6">
             <div class="card menu-card h-100">
                 <div class="card-body p-4">
-                    <h5 class="fw-bold">📊 Laporan Perizinan</h5>
+                    <h5 class="fw-bold">Laporan Perizinan</h5>
                     <p class="text-muted">
                         Melihat ringkasan seluruh aktivitas perizinan.
                     </p>
-                    <a href="dashboard.php?menu=laporan"
-                       class="btn btn-dark w-100">
+                    <a href="dashboard.php?menu=laporan" class="btn btn-dark w-100">
                         Lihat Laporan
                     </a>
                 </div>
             </div>
         </div>
-
     </div>
 
     <!-- PENGAJUAN TERBARU -->
@@ -430,36 +408,32 @@ function badgeStatus($status) {
                             <td>
                                 <?php if ($row['status'] === 'menunggu'): ?>
                                     <div class="d-flex gap-2 flex-wrap">
-                                        <form method="POST" action="proses-setujui.php">
-                                            <input type="hidden" name="token"
-                                                value="<?= h($_SESSION['token_pengurus']) ?>">
-                                            <input type="hidden" name="id_izin"
-                                                value="<?= (int)$row['id'] ?>">
-                                            <input type="hidden" name="jenis_tabel"
-                                                value="<?= h($row['jenis_tabel']) ?>">
-                                            <input type="hidden" name="redirect_menu"
-                                                value="dashboard">
-                                            <button type="submit" name="setujui"
-                                                class="btn btn-success btn-sm"
-                                                onclick="return confirm('Setujui pengajuan ini?')">
-                                                Setujui
-                                            </button>
-                                        </form>
+                                        <form method="POST" class="d-flex flex-column gap-2" style="min-width: 220px;">
+                                            <input type="hidden" name="token" value="<?= h($_SESSION['token_pengurus']) ?>">
+                                            <input type="hidden" name="id_izin" value="<?= (int)$row['id'] ?>">
+                                            <input type="hidden" name="jenis_tabel" value="<?= h($row['jenis_tabel']) ?>">
+                                            <input type="hidden" name="redirect_menu" value="<?= h($menu) ?>">
 
-                                        <form method="POST" action="proses-tolak.php">
-                                            <input type="hidden" name="token"
-                                                value="<?= h($_SESSION['token_pengurus']) ?>">
-                                            <input type="hidden" name="id_izin"
-                                                value="<?= (int)$row['id'] ?>">
-                                            <input type="hidden" name="jenis_tabel"
-                                                value="<?= h($row['jenis_tabel']) ?>">
-                                            <input type="hidden" name="redirect_menu"
-                                                value="dashboard">
-                                            <button type="submit" name="tolak"
-                                                class="btn btn-danger btn-sm"
-                                                onclick="return confirm('Tolak pengajuan ini?')">
-                                                Tolak
-                                            </button>
+                                            <?php if ($row['jenis_tabel'] === 'log_keluar'): ?>
+                                                <input type="text" name="catatan_pengurus"
+                                                    class="form-control form-control-sm"
+                                                    placeholder="Catatan pengurus (opsional)">
+                                            <?php else: ?>
+                                                <span class="text-muted small">Izin pulang tidak ada catatan pengurus</span>
+                                            <?php endif; ?>
+
+                                            <div class="d-flex gap-2">
+                                                <button type="submit" name="setujui" formaction="proses-setujui.php"
+                                                    class="btn btn-success btn-sm"
+                                                    onclick="return confirm('Setujui pengajuan ini?')">
+                                                    Setujui
+                                                </button>
+                                                <button type="submit" name="tolak" formaction="proses-tolak.php"
+                                                    class="btn btn-danger btn-sm"
+                                                    onclick="return confirm('Tolak pengajuan ini?')">
+                                                    Tolak
+                                                </button>
+                                            </div>
                                         </form>
                                     </div>
                                 <?php else: ?>
@@ -481,7 +455,6 @@ function badgeStatus($status) {
             </div>
         </div>
     </div>
-
 
     <?php elseif ($menu === 'pengajuan'): ?>
 
@@ -505,7 +478,6 @@ function badgeStatus($status) {
                             <th>Keputusan</th>
                         </tr>
                     </thead>
-
                     <tbody>
                     <?php $no = 1; foreach ($data_pengajuan as $row): ?>
                         <tr>
@@ -518,38 +490,33 @@ function badgeStatus($status) {
                             <td>
                                 <?php if ($row['status'] === 'menunggu'): ?>
                                     <div class="d-flex gap-2 flex-wrap">
-                                        <form method="POST" action="proses-setujui.php">
-                                            <input type="hidden" name="token"
-                                                value="<?= h($_SESSION['token_pengurus']) ?>">
-                                            <input type="hidden" name="id_izin"
-                                                value="<?= (int)$row['id'] ?>">
-                                            <input type="hidden" name="jenis_tabel"
-                                                value="<?= h($row['jenis_tabel']) ?>">
-                                            <input type="hidden" name="redirect_menu"
-                                                value="pengajuan">
-                                            <button type="submit" name="setujui"
-                                                class="btn btn-success btn-sm"
-                                                onclick="return confirm('Setujui pengajuan ini?')">
-                                                Setujui
-                                            </button>
-                                        </form>
+                                        <form method="POST" class="d-flex flex-column gap-2" style="min-width: 220px;">
+                                            <input type="hidden" name="token" value="<?= h($_SESSION['token_pengurus']) ?>">
+                                            <input type="hidden" name="id_izin" value="<?= (int)$row['id'] ?>">
+                                            <input type="hidden" name="jenis_tabel" value="<?= h($row['jenis_tabel']) ?>">
+                                            <input type="hidden" name="redirect_menu" value="<?= h($menu) ?>">
 
-                                        <form method="POST" action="proses-tolak.php">
-                                            <input type="hidden" name="token"
-                                                value="<?= h($_SESSION['token_pengurus']) ?>">
-                                            <input type="hidden" name="id_izin"
-                                                value="<?= (int)$row['id'] ?>">
-                                            <input type="hidden" name="jenis_tabel"
-                                                value="<?= h($row['jenis_tabel']) ?>">
-                                            <input type="hidden" name="redirect_menu"
-                                                value="pengajuan">
-                                            <button type="submit" name="tolak"
-                                                class="btn btn-danger btn-sm"
-                                                onclick="return confirm('Tolak pengajuan ini?')">
-                                                Tolak
-                                            </button>
-                                        </form>
-                                    </div>
+                                            <?php if ($row['jenis_tabel'] === 'log_keluar'): ?>
+                                                <input type="text" name="catatan_pengurus"
+                                                    class="form-control form-control-sm"
+                                                    placeholder="Catatan pengurus (opsional)">
+                                            <?php else: ?>
+                                                <span class="text-muted small">Izin pulang tidak ada catatan pengurus</span>
+                                            <?php endif; ?>
+
+                                            <div class="d-flex gap-2">
+                                                <button type="submit" name="setujui" formaction="proses-setujui.php"
+                                                    class="btn btn-success btn-sm"
+                                                    onclick="return confirm('Setujui pengajuan ini?')">
+                                                    Setujui
+                                                </button>
+                                                <button type="submit" name="tolak" formaction="proses-tolak.php"
+                                                    class="btn btn-danger btn-sm"
+                                                    onclick="return confirm('Tolak pengajuan ini?')">
+                                                    Tolak
+                                                </button>
+                                            </div>
+                                        </form>                                    </div>
                                 <?php else: ?>
                                     <span class="text-muted small">-</span>
                                 <?php endif; ?>
@@ -569,7 +536,6 @@ function badgeStatus($status) {
             </div>
         </div>
     </div>
-
 
     <?php elseif ($menu === 'santri'): ?>
 
@@ -607,7 +573,6 @@ function badgeStatus($status) {
             </div>
         </div>
     </div>
-
 
     <?php elseif ($menu === 'riwayat'): ?>
 
@@ -657,8 +622,7 @@ function badgeStatus($status) {
         </div>
     </div>
 
-
-    <?php elseif ($menu === 'laporan'): ?>
+<?php elseif ($menu === 'laporan'): ?>
 
     <!-- LAPORAN -->
     <div class="row g-3">
@@ -666,7 +630,7 @@ function badgeStatus($status) {
             <div class="card summary-card">
                 <div class="card-body">
                     <p class="text-muted">Total Santri</p>
-                    <h3 class="text-primary"><?= $total_santri ?></h3>
+                    <h3 class="text-primary"><?= (int) $total_santri ?></h3>
                 </div>
             </div>
         </div>
@@ -675,7 +639,7 @@ function badgeStatus($status) {
             <div class="card summary-card">
                 <div class="card-body">
                     <p class="text-muted">Total Pengajuan</p>
-                    <h3><?= $total_izin ?></h3>
+                    <h3><?= (int) $total_izin ?></h3>
                 </div>
             </div>
         </div>
@@ -684,7 +648,7 @@ function badgeStatus($status) {
             <div class="card summary-card">
                 <div class="card-body">
                     <p class="text-muted">Menunggu</p>
-                    <h3 class="text-warning"><?= $total_menunggu ?></h3>
+                    <h3 class="text-warning"><?= (int) $total_menunggu ?></h3>
                 </div>
             </div>
         </div>
@@ -693,7 +657,7 @@ function badgeStatus($status) {
             <div class="card summary-card">
                 <div class="card-body">
                     <p class="text-muted">Disetujui</p>
-                    <h3 class="text-success"><?= $total_diterima ?></h3>
+                    <h3 class="text-success"><?= (int) $total_diterima ?></h3>
                 </div>
             </div>
         </div>
@@ -702,13 +666,38 @@ function badgeStatus($status) {
             <div class="card summary-card">
                 <div class="card-body">
                     <p class="text-muted">Ditolak</p>
-                    <h3 class="text-danger"><?= $total_ditolak ?></h3>
+                    <h3 class="text-danger"><?= (int) $total_ditolak ?></h3>
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="card history-card mt-4">
+    <!-- GRAFIK LAPORAN -->
+    <div class="row g-3 mt-2">
+        <div class="col-md-6">
+            <div class="card history-card h-100">
+                <div class="card-header bg-white py-3">
+                    <h6 class="fw-bold mb-0">Perbandingan Jenis Izin</h6>
+                </div>
+                <div class="card-body">
+                    <canvas id="grafikJenisIzin" height="220"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card history-card h-100">
+                <div class="card-header bg-white py-3">
+                    <h6 class="fw-bold mb-0">Komposisi Status Pengajuan</h6>
+                </div>
+                <div class="card-body">
+                    <canvas id="grafikStatusIzin" height="220"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="card history-card mt-4">
         <div class="card-body">
             <h5 class="fw-bold">Rekapitulasi Perizinan</h5>
             <p class="text-muted">
@@ -721,15 +710,53 @@ function badgeStatus($status) {
         </div>
     </div>
 
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script>
+        new Chart(document.getElementById('grafikJenisIzin'), {
+            type: 'bar',
+            data: {
+                labels: ['Izin Keluar', 'Izin Pulang'],
+                datasets: [{
+                    label: 'Jumlah Pengajuan',
+                    data: [<?= (int) $total_keluar ?>, <?= (int) $total_pulang ?>],
+                    backgroundColor: ['#0d6efd', '#198754']
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+            }
+        });
+
+        new Chart(document.getElementById('grafikStatusIzin'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Menunggu', 'Disetujui', 'Ditolak'],
+                datasets: [{
+                    data: [
+                        <?= (int) $total_menunggu ?>,
+                        <?= (int) $total_diterima ?>,
+                        <?= (int) $total_ditolak ?>
+                    ],
+                    backgroundColor: ['#ffc107', '#198754', '#dc3545']
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { position: 'bottom' } }
+            }
+        });
+    </script>
+
     <?php endif; ?>
 
     <footer class="text-center mt-5 mb-3">
-        ©️ 2026 E-Perizinan Santri | Dashboard Pengurus
+        &copy; 2026 E-izin Santri | Dashboard Pengurus
     </footer>
 
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-
 </body>
 </html>

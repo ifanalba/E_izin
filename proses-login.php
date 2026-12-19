@@ -29,12 +29,11 @@ if (mysqli_num_rows($result) == 1) {
         exit();
     } else {
         
-        header("Location: login.php?error=wrongpassword");
+        header("Location: index.html?error=wrongpassword");
         exit();
     }
 } else {
-    header("Location: login.php?error=notfound");
+    header("Location: index.html?error=notfound");
     exit();
 }
-
 ?>

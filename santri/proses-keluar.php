@@ -23,8 +23,8 @@ if (isset($_POST['submit_keluar'])) {
     $waktu_mulai    = "$tanggal $jam_keluar:00";
     $waktu_selesai  = "$tanggal $jam_kembali:00";
 
-    $query = "INSERT INTO log_keluar (id_santri, alasan, status, waktu_mulai, waktu_selesai) 
-              VALUES ('$id_santri', '$alasan_lengkap', 'menunggu', '$waktu_mulai', '$waktu_selesai')";
+    $query = "INSERT INTO log_keluar (id_santri, alasan, status, waktu_mulai, waktu_selesai, catatan) 
+              VALUES ('$id_santri', '$alasan_lengkap', 'menunggu', '$waktu_mulai', '$waktu_selesai', '-')";
 
     if (mysqli_query($koneksi, $query)) {
         echo "<script>
