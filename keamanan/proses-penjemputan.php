@@ -25,11 +25,11 @@ $alasan         = trim($_POST['alasan'] ?? '');
 $rencana_pulang = trim($_POST['rencana_pulang'] ?? '');
 $tanggal_pulang = trim($_POST['tanggal_pulang'] ?? '');
 $metode_pulang  = trim($_POST['metode_pulang'] ?? '');
-$status         = trim($_POST['status'] ?? 'keluar');
+$status         = trim($_POST['status'] ?? 'pulang'); // default status adalah 'pulang'
 
-$allowed_status = ['menunggu', 'diterima', 'keluar'];
+$allowed_status = ['menunggu', 'diterima', 'pulang'];
 if (!in_array($status, $allowed_status, true)) {
-    $status = 'keluar';
+    $status = 'pulang';
 }
 
 if ($id_santri <= 0 || $alasan === '' || $rencana_pulang === '' || $metode_pulang === '') {
@@ -44,7 +44,7 @@ if ($tanggal_pulang !== '') {
     if (strlen($tanggal_pulang_param) === 16) {
         $tanggal_pulang_param .= ':00';
     }
-} elseif ($status === 'keluar') {
+} elseif ($status === 'pulang') {
     $tanggal_pulang_param = date('Y-m-d H:i:s');
 } else {
     $tanggal_pulang_param = null;
