@@ -297,6 +297,10 @@ unset($_SESSION['pesan-sukses'], $_SESSION['pesan-gagal']);
                             <input type="time" name="jam_kembali" class="form-control" required>
                         </div>
                     </div>
+                    <div class="mb-3">
+                        <label class="form-label">Catatan Santri (Opsional)</label>
+                        <textarea name="catatan" class="form-control" rows="2" placeholder="Catatan tambahan untuk pengurus/keamanan"></textarea>
+                    </div>
                     <button type="submit" name="submit_keluar" class="btn btn-primary w-100">Kirim Pengajuan</button>
                 </form>
             </div>

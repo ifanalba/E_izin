@@ -4,7 +4,7 @@ require '../config.php';
 
 // CEK LOGIN DAN ROLE
 if (!isset($_SESSION['user_id']) || ($_SESSION['role'] ?? '') !== 'keamanan') {
-    header("Location: ../login.php");
+    header("Location: ../index.html");
     exit;
 }
 

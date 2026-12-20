@@ -4,7 +4,7 @@ require '../config.php';
 
 // CEK LOGIN DAN ROLE
 if (!isset($_SESSION['user_id']) || ($_SESSION['role'] ?? '') !== 'keamanan') {
-    header("Location: ../login.php");
+    header("Location: ../index.html");
     exit;
 }
 
@@ -57,7 +57,7 @@ $q_disetujui = mysqli_query($koneksi, "
     SELECT COUNT(*) AS total FROM (
         SELECT id FROM log_keluar WHERE status IN ('diterima', 'keluar')
         UNION ALL
-        SELECT id FROM log_pulang WHERE status IN ('diterima', 'keluar', 'pulang')
+        SELECT id FROM log_pulang WHERE status IN ('diterima', 'pulang')
     ) AS semua
 ");
 $total_disetujui = $q_disetujui ? (int) (mysqli_fetch_assoc($q_disetujui)['total'] ?? 0) : 0;
@@ -84,7 +84,8 @@ $query_izin = "
         gabungan.tanggal_mulai,
         gabungan.tanggal_aktual_keluar,
         gabungan.tanggal_kembali,
-        gabungan.metode_pulang,
+        gabungan.catatan_metode,
+        gabungan.catatan_pengurus,
         gabungan.status
     FROM (
         SELECT
@@ -96,7 +97,8 @@ $query_izin = "
             waktu_mulai AS tanggal_mulai,
             NULL AS tanggal_aktual_keluar,
             waktu_selesai AS tanggal_kembali,
-            '-' AS metode_pulang,
+            COALESCE(catatan, '-') AS catatan_metode,
+            COALESCE(catatan_pengurus, '-') AS catatan_pengurus,
             status
         FROM log_keluar
 
@@ -111,13 +113,15 @@ $query_izin = "
             rencana_pulang AS tanggal_mulai,
             tanggal_pulang AS tanggal_aktual_keluar,
             tanggal_kembali AS tanggal_kembali,
-            COALESCE(metode_pulang, '-') AS metode_pulang,
+            COALESCE(metode_pulang, '-') AS catatan_metode,
+            '-' AS catatan_pengurus,
             status
         FROM log_pulang
     ) AS gabungan
     LEFT JOIN users u ON gabungan.id_santri = u.id
     ORDER BY gabungan.tanggal_mulai DESC, gabungan.id DESC
 ";
+
 $result_izin = mysqli_query($koneksi, $query_izin);
 
 // AMBIL PESAN NOTIFIKASI (FLASH MESSAGE)
@@ -268,7 +272,8 @@ unset($_SESSION['success'], $_SESSION['error']);
                             <th>Jenis Izin</th>
                             <th>Alasan</th>
                             <th>Tanggal / Waktu</th>
-                            <th>Metode Pulang</th>
+                            <th>Metode / Catatan</th>
+                            <th>Catatan Pengurus</th>
                             <th>Status</th>
                             <th class="text-center">Aksi</th>
                         </tr>
@@ -320,6 +325,13 @@ unset($_SESSION['success'], $_SESSION['error']);
                             </td>
                             <td><?= htmlspecialchars($row['metode_pulang'] ?? '-'); ?></td>
                             <td>
+                                <?php if ($row['jenis_tabel'] === 'log_keluar'): ?>
+                                    <?= nl2br(htmlspecialchars(trim($row['catatan_pengurus'] ?? '') !== '' ? $row['catatan_pengurus'] : '-')); ?>
+                                <?php else: ?>
+                                    <span class="text-muted small">-</span>
+                                <?php endif; ?>
+                            </td>
+                            <td>
                                 <span class="badge <?= $badge_class; ?>">
                                     <?= ucfirst(htmlspecialchars($status)); ?>
                                 </span>
@@ -348,7 +360,7 @@ unset($_SESSION['success'], $_SESSION['error']);
 
                     <?php if ($jumlah_izin === 0): ?>
                         <tr>
-                            <td colspan="8" class="text-center text-muted py-4">
+                            <td colspan="9" class="text-center text-muted py-4">
                                 Belum ada data perizinan santri.
                             </td>
                         </tr>

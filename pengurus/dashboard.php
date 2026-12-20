@@ -114,7 +114,8 @@ $query_semua = "
         l.alasan,
         DATE_FORMAT(l.waktu_mulai, '%d %b %Y (%H:%i)') AS waktu_izin,
         l.status,
-        IFNULL(l.catatan_pengurus, '-') AS catatan,
+        IFNULL(l.catatan, '-') AS catatan_metode,
+        IFNULL(l.catatan_pengurus, '-') AS catatan_pengurus,
         'log_keluar' AS jenis_tabel,
         l.waktu_mulai AS urut
     FROM log_keluar l
@@ -130,7 +131,8 @@ $query_semua = "
         p.alasan,
         DATE_FORMAT(p.rencana_pulang, '%d %b %Y') AS waktu_izin,
         p.status,
-        IFNULL(p.metode_pulang, '-') AS catatan,
+        IFNULL(p.metode_pulang, '-') AS catatan_metode,
+        '-' AS catatan_pengurus,
         'log_pulang' AS jenis_tabel,
         p.rencana_pulang AS urut
     FROM log_pulang p
@@ -389,6 +391,8 @@ function badgeStatus($status) {
                             <th>Jenis Izin</th>
                             <th>Alasan</th>
                             <th>Waktu</th>
+                            <th>Metode / Catatan</th>
+                            <th>Catatan Pengurus</th>
                             <th>Status</th>
                             <th>Aksi</th>
                         </tr>
@@ -405,6 +409,14 @@ function badgeStatus($status) {
                             <td><?= h($row['alasan']) ?></td>
                             <td><?= h($row['waktu_izin']) ?></td>
                             <td><?= badgeStatus($row['status']) ?></td>
+                            <td><?= h($row['catatan_metode']) ?></td>
+                            <td>
+                                <?php if ($row['jenis_tabel'] !== 'log_keluar'): ?>
+                                    <?= nl2br(h($row['catatan_pengurus'])) ?>
+                                <?php else: ?>
+                                    <span class="text-muted small">-</span>
+                                <?php endif; ?>
+                            </td>
                             <td>
                                 <?php if ($row['status'] === 'menunggu'): ?>
                                     <div class="d-flex gap-2 flex-wrap">
@@ -474,6 +486,8 @@ function badgeStatus($status) {
                             <th>Jenis Izin</th>
                             <th>Alasan</th>
                             <th>Waktu Izin</th>
+                            <th>Metode / Catatan</th>
+                            <th>Catatan Pengurus</th>
                             <th>Status</th>
                             <th>Keputusan</th>
                         </tr>
@@ -486,6 +500,14 @@ function badgeStatus($status) {
                             <td><?= h($row['jenis_izin']) ?></td>
                             <td><?= h($row['alasan']) ?></td>
                             <td><?= h($row['waktu_izin']) ?></td>
+                            <td><?= h($row['metode_pulang'] ?? '-') ?></td>
+                            <td>
+                                <?php if ($row['jenis_tabel'] === 'log_keluar'): ?>
+                                    <?= nl2br(h($row['catatan_pengurus'])) ?>
+                                <?php else: ?>
+                                    <span class="text-muted small">-</span>
+                                <?php endif; ?>
+                            </td>
                             <td><?= badgeStatus($row['status']) ?></td>
                             <td>
                                 <?php if ($row['status'] === 'menunggu'): ?>

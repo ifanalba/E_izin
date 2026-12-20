@@ -15,6 +15,8 @@ if (isset($_POST['submit_keluar'])) {
     $tanggal      = $_POST['tanggal_keluar'];
     $jam_keluar   = $_POST['jam_keluar'];
     $jam_kembali  = $_POST['jam_kembali'];
+    $catatan = trim($_POST['catatan'] ?? '');
+$catatan_param = ($catatan === '') ? null : $catatan;
 
     // Gabungkan Tujuan dan Alasan agar sesuai dengan kolom 'alasan' di tabel log_keluar
     $alasan_lengkap = "Tujuan: $tujuan - Alasan: $alasan_izin";
@@ -24,7 +26,7 @@ if (isset($_POST['submit_keluar'])) {
     $waktu_selesai  = "$tanggal $jam_kembali:00";
 
     $query = "INSERT INTO log_keluar (id_santri, alasan, status, waktu_mulai, waktu_selesai, catatan) 
-              VALUES ('$id_santri', '$alasan_lengkap', 'menunggu', '$waktu_mulai', '$waktu_selesai', '-')";
+              VALUES ('$id_santri', '$alasan_lengkap', 'menunggu', '$waktu_mulai', '$waktu_selesai', '$catatan_param')";
 
     if (mysqli_query($koneksi, $query)) {
         echo "<script>
