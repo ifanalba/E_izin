@@ -408,7 +408,6 @@ function badgeStatus($status) {
                             <td><?= h($row['jenis_izin']) ?></td>
                             <td><?= h($row['alasan']) ?></td>
                             <td><?= h($row['waktu_izin']) ?></td>
-                            <td><?= badgeStatus($row['status']) ?></td>
                             <td><?= h($row['catatan_metode']) ?></td>
                             <td>
                                 <?php if ($row['jenis_tabel'] !== 'log_keluar'): ?>
@@ -417,6 +416,7 @@ function badgeStatus($status) {
                                     <span class="text-muted small">-</span>
                                 <?php endif; ?>
                             </td>
+                            <td><?= badgeStatus($row['status']) ?></td>
                             <td>
                                 <?php if ($row['status'] === 'menunggu'): ?>
                                     <div class="d-flex gap-2 flex-wrap">
